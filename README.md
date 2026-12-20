@@ -1,40 +1,15 @@
-# Python Copier Template (WIP)
+# Python Template
 
 Copier template for quickly creating a modern Python repository on Linux.
 
 ## Usage
 
-Install Copier, then generate a project:
+On Linux or WSL, install Git, Make, and [uv](https://docs.astral.sh/uv/). 
+
+Generate a project from the latest released template with the following command.
 
 ```sh
 uvx copier copy gh:cdglissov/starter-templates my-project
 ```
 
-Updating your project:
-
-```sh
-uvx copier update --defaults
-```
-## Generated Python Project
-
-After generation:
-
-```sh
-cd my-project
-make bootstrap
-make check
-```
-
-This creates the lockfile, installs dependencies, initializes a Git repository if needed, generates docs, and installs pre-commit hooks and their environments.
-
-Optionally install [apm](https://microsoft.github.io/apm/getting-started/installation/)
-
-Finally, use the attached skills to update the template or tailor it to your use.
-
-# TODOs:
-
-- Refine current templates
-    - Significantly improve doc generation
-    - Add improved workflows
-    - Add standardized dockerfile with multistaging and debian base image
-- Add better telemetry out of the box (Cookiecutter OTEL collector)
+Follow the template prompt and guide.

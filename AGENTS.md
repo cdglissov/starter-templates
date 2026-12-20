@@ -1,21 +1,23 @@
-# Repository Guide
+# Project context
 
-This repo is a Copier template for bootstrapping Python projects on Linux with AI-friendly defaults.
+`python-template/` is a Copier template for bootstrapping Python projects on Linux with AI-friendly defaults.
 
-`python-project-template/` contains files rendered into a generated Python project. 
+`src/repokit` is work-in-progress. It will automatically modify Github settings and setup rulesets.
+
 
 ## Validation of the template
 
 Generate a project locally:
 
 ```bash
-uvx copier copy . test-project
+uvx copier copy --vcs-ref=HEAD . /tmp/test-project
 ```
 
-Then run checks inside `test-project`:
+Then run checks inside `/tmp/test-project`:
 
 ```bash
 make bootstrap
+git add .
 make check
 ```
 

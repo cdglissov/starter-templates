@@ -8,6 +8,7 @@
 	format-check \
 	typecheck \
 	pre-commit \
+	update-deps \
 	apm-update-sync \
 	apm-check \
 	check
@@ -39,7 +40,18 @@ typecheck: ## Run type checking
 pre-commit: ## Run all pre-commit hooks
 	uv run prek run --all-files --show-diff-on-failure
 
-apm-update-sync: ## Updates lock and synchronizes repo-local agent assets
+update-deps: ## Upgrade dependencies and hook revisions
+	uv sync --upgrade
+	uv run prek autoupdate \
+	    --include-tag "*.*.*" \
+	    --include-tag "*.*" \
+	    --exclude-tag "*.*.*-*" \
+	    --exclude-tag "*.*.*.dev*" \
+	    --exclude-tag "*.*.*a*" \
+	    --exclude-tag "*.*.*b*" \
+	    --exclude-tag "*.*.*rc*"
+
+apm-update-sync: ## Update lock and synchronize repo-local agent assets
 	uv run apm update
 	uv run apm install --target {{ harness }}
 

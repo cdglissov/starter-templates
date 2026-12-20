@@ -28,7 +28,7 @@ jobs:
       - name: Run checks
         run: |
           uv sync --locked
-          uv run --no-sync pre-commit run --all-files --show-diff-on-failure
+          uv run --no-sync prek run --all-files --show-diff-on-failure
           uv run --no-sync ruff check .
           uv run --no-sync ruff format --check .
           uv run --no-sync pyrefly check

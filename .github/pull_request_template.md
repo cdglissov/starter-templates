@@ -10,6 +10,6 @@
 
 <!-- Check the steps you completed. Include relevant Copier answers, results, or reasons for skipping checks. -->
 
-- [ ] Generated a project with `uvx copier copy . test-project`.
-- [ ] Ran `make bootstrap` and `make check` inside `test-project`.
+- [ ] Generated a project with `uvx copier copy --vcs-ref=HEAD . /tmp/test-project`.
+- [ ] Ran `make bootstrap`, staged generated files, and ran `make check` inside `/tmp/test-project`.
 - [ ] Tested `copier update` on an existing project if applicable.

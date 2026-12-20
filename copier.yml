@@ -1,6 +1,6 @@
 _min_copier_version: "9.15"
 _templates_suffix: .jinja
-_subdirectory: "python-project-template"
+_subdirectory: "python-template"
 
 _message_after_copy: |
   Project {{ project_name }} generated successfully!
@@ -8,6 +8,7 @@ _message_after_copy: |
   Next steps, run:
     cd "{{ _copier_conf.dst_path }}"
     make bootstrap
+    git add .
     make check
 
   After that:
@@ -77,18 +78,3 @@ harness:
       "antigravity",
       "hermes",
     ]
-
-include_dep_package:
-  type: bool
-  help: |
-    Install optional base dependency packages during bootstrap?
-    Bootstrap runs after generation if you enable automatic bootstrap.
-
-    The following will be added to the project dependencies (latest release):
-    - pydantic
-    - httpx2
-    - pydantic-settings
-    - fastapi
-    - uvicorn
-    - typer
-  default: false

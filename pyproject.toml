@@ -7,9 +7,6 @@ authors = [{ name = "cdglissov" }]
 requires-python = ">=3.13"
 dependencies = []
 
-[project.scripts]
-repokit = "repokit:main"
-
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14"]
 build-backend = "uv_build"
@@ -32,7 +29,7 @@ default-groups = "all"
 
 [tool.pyrefly]
 project-includes = ["src", "tests", "scripts", ".github/scripts"]
-search-path = ["src", "tests"]
+search-path = ["src"]
 python-version = "3.13"
 python-interpreter-path = ".venv/bin/python"
 disable-project-excludes-heuristics = true
@@ -49,7 +46,6 @@ markers = [
 [tool.coverage.run]
 branch = true
 source = ["repokit"]
-extend-exclude = ["*.md"]
 
 [tool.coverage.report]
 show_missing = true

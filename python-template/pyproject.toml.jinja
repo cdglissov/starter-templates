@@ -3,7 +3,7 @@ name = "{{ project_name }}"
 version = "0.1.0"
 readme = "README.md"
 authors = [
-    { name = "{{ author_name }}"{% if author_email %}, email = {{ author_email | tojson }}{% endif %} },
+    { name = {{ author_name | to_json(ensure_ascii=false) }}{% if author_email %}, email = {{ author_email | to_json(ensure_ascii=false) }}{% endif %} },
 ]
 requires-python = ">={{ python_version }}"
 dependencies = []
@@ -46,7 +46,6 @@ markers = [
 [tool.coverage.run]
 branch = true
 source = ["{{ package_name }}"]
-extend-exclude = ["*.md"]
 
 [tool.coverage.report]
 show_missing = true
