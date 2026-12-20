@@ -10,7 +10,7 @@ fi
 {% if include_dep_package %}
 uv add pydantic httpx2 pydantic-settings fastapi uvicorn typer
 {% endif %}
-uv add --dev prek pyrefly pytest ruff notebook apm-cli pytest-asyncio vulture
+uv add --dev prek pyrefly pytest ruff notebook apm-cli pytest-asyncio
 uv sync --upgrade
 uv run prek autoupdate \
     --include-tag "*.*.*" \

@@ -24,6 +24,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.16.6",
     "notebook>=7.6.2",
+    "apm-cli>=1.0.0",
 ]
 
 [tool.uv]
