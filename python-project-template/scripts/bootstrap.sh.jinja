@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "Git repository already initialized."
+else
+    git init --initial-branch=main
+fi
+
+{% if include_dep_package %}
+uv add pydantic httpx2 pydantic-settings fastapi uvicorn typer
+{% endif %}
+uv add --dev prek pyrefly pytest ruff notebook apm-cli pytest-asyncio vulture
+uv sync --upgrade
+uv run prek autoupdate \
+    --include-tag "*.*.*" \
+    --include-tag "*.*" \
+    --exclude-tag "*.*.*-*" \
+    --exclude-tag "*.*.*.dev*" \
+    --exclude-tag "*.*.*a*" \
+    --exclude-tag "*.*.*b*" \
+    --exclude-tag "*.*.*rc*"
+uv run prek install --install-hooks
+uv run apm install --target codex,copilot
+
+echo "Bootstrap complete. You can safely delete scripts/bootstrap.sh and its Makefile target \`bootstrap\`."

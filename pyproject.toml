@@ -1,0 +1,99 @@
+[project]
+name = "repokit"
+version = "0.1.0"
+description = "A starter template for Python projects with pre-configured tools and settings."
+readme = "README.md"
+authors = [{ name = "cdglissov" }]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+repokit = "repokit:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "coverage[toml]>=7.16.0",
+    "prek>=0.5.2",
+    "pyrefly>=1.2.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.16.6",
+    "notebook>=7.6.2",
+]
+
+[tool.uv]
+default-groups = "all"
+
+[tool.pyrefly]
+project-includes = ["src", "tests", "scripts", ".github/scripts"]
+search-path = ["src", "tests"]
+python-version = "3.13"
+python-interpreter-path = ".venv/bin/python"
+disable-project-excludes-heuristics = true
+
+[tool.pytest.ini_options]
+addopts = ["-q", "--strict-markers", "-m", "not integration and not expensive"]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: used for integration tests",
+    "expensive: used for slow or expensive tests",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["repokit"]
+extend-exclude = ["*.md"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812", # trailing comma conflict
+    "TC006",  # quote cast value
+    "D100",   # document public module
+    "D104",   # Missing docstring in public package
+    "D107",   # document public init
+    "D203",   # blank line before class docstring
+    "D213",   # multi-line summary before class
+    "ERA",    # eradicate todos
+    "FIX002", # fix todos
+    "TRY003", # raise vanilla args
+    "TD002",  # missing author in TODO
+    "TD003",  # missing-todo-link
+    "T20",    # pprint and print statement found
+    "S603",   # Allow subprocesses from untrusted
+    "S607",   # Allow yaml load from untrusted
+    "D400",   # Missing punctuation in docstring
+    "D413",   # Blank line after end in docstring
+    "D415",   # Punctuation in docstring
+    "CPY001", # Copyright notice in header
+]
+unfixable = []
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*.py" = [
+    "S101",    # asserts allowed in tests...
+    "ARG",     # unused function args -> fixtures nevertheless are functionally relevant
+    "FBT",     # don't care about booleans as positional arguments in tests, e.g. via @pytest.mark.parametrize()
+    "PLR2004", # magic value used in comparison
+    "S311",    # standard pseudo-random generators are not suitable for cryptographic purposes
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 100

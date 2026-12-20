@@ -1,10 +1,9 @@
 [project]
 name = "{{ project_name }}"
 version = "0.1.0"
-description = "{{ project_description }}"
 readme = "README.md"
 authors = [
-    { name = "{{ author_name }}" },
+    { name = "{{ author_name }}"{% if author_email %}, email = {{ author_email | tojson }}{% endif %} },
 ]
 requires-python = ">={{ python_version }}"
 dependencies = []
@@ -13,41 +12,41 @@ dependencies = []
 {{ project_name }} = "{{ package_name }}:main"
 
 [build-system]
-requires = ["uv_build>=0.12.0,<0.13"]
+requires = ["uv_build>=0.13.0,<0.14"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = [
-    "coverage[toml]>=7.16.0",
-    "prek>=0.5.2",
-    "pyrefly>=1.2.0",
-    "pytest>=9.1.1",
-    "pytest-cov>=7.1.0",
-    "ruff>=0.16.6",
-    "notebook>=7.6.2",
-]
+dev = []
 
 [tool.uv]
 default-groups = "all"
 
 [tool.pyrefly]
-project-includes = ["src", "tests"]
-project-excludes = ["**/.[!/.]*"]
+project-includes = ["src", "tests", "scripts", ".github/scripts"]
 search-path = ["src", "tests"]
-python-version = "{{ python_version|replace('.', '') }}"
-python-interpreter-path = "{% if host_os == 'windows' %}.venv/Scripts/python.exe{% else %}.venv/bin/python{% endif %}"
+python-version = "{{ python_version }}"
+python-interpreter-path = ".venv/bin/python"
 
 [tool.pytest.ini_options]
 addopts = [
     "-q",
+    "--strict-markers",
+    "-m",
+    "not integration and not expensive",
     "--cov={{ package_name }}",
     "--cov-report=term-missing",
 ]
 testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: used for integration tests",
+    "expensive: used for slow or expensive tests",
+]
 
 [tool.coverage.run]
 branch = true
 source = ["{{ package_name }}"]
+extend-exclude = ["*.md"]
 
 [tool.coverage.report]
 show_missing = true
@@ -82,7 +81,6 @@ ignore = [
     "D415",    # Punctuation in docstring
     "CPY001",  # Copyright notice in header
 ]
-
 unfixable = []
 
 [tool.ruff.lint.per-file-ignores]

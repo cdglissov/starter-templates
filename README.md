@@ -1,6 +1,6 @@
 # Python Copier Template (WIP)
 
-Copier template for quickly creating a modern Python repository.
+Copier template for quickly creating a modern Python repository on Linux.
 
 ## Usage
 

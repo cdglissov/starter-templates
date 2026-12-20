@@ -1,8 +1,10 @@
 # Repository Guide
 
-This repo is a Copier template for bootstrapping Python projects with AI-friendly defaults. It supports Windows and Linux.
+This repo is a Copier template for bootstrapping Python projects on Linux with AI-friendly defaults.
 
-## Evaluation
+`python-project-template/` contains files rendered into a generated Python project. 
+
+## Validation of the template
 
 Generate a project locally:
 
@@ -17,28 +19,7 @@ make bootstrap
 make check
 ```
 
-## Repository Layout
-
-```text
-.
-|-- AGENTS.md                              # Template repo instructions
-|-- README.md                              # Usage, contribution notes, and test flow
-|-- copier.yml                             # Copier questions, defaults, validators
-|-- .github/                               # Template-repo GitHub files
-`-- python-project-template/               # Files rendered into generated Python projects
-    |-- AGENTS.md.jinja
-    |-- Makefile.jinja
-    |-- pyproject.toml.jinja
-    |-- README.md.jinja
-    |-- agents/skills/
-    |-- .github/
-    |-- .vscode/
-    |-- scripts/pre-commit-hooks/
-    |-- src/{{ package_name }}/
-    `-- tests/
-```
-
-## Validation outside the template
+## Validation of root
 
 To run pre-commits and ruff you can use:
 ```bash

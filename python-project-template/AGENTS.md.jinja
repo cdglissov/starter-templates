@@ -1,37 +1,32 @@
+# {{ project_name|replace('-', ' ')|replace('_', ' ')|title }}
+
 - This project uses `uv` for dependency management and task execution.
-- The operating system is {{ host_os }}. Python {{ python_version }}.
-- Maintain the AGENTS.md whenever major changes are made to the project.
-- Prefer ASCII-only.
+- The operating system is Linux/WSL. Python {{ python_version }}.
+- GitHub is the primary source control and collaboration platform.
 
-## Repository Layout
+## Project Context
 
-```text
-.
-|-- AGENTS.md                         # Instructions for AI coding agents
-|-- README.md                         # Project overview and usage notes
-|-- Makefile                          # Common local development commands
-|-- pyproject.toml                    # Project metadata, dependencies, and tool config
-|-- apm.yml                           # Dependency management of skills and agents
-|-- .env.example                      # Example environment variables
-|-- .pre-commit-config.yaml           # Pre-commit hook configuration
-|-- .github/                          # Pull request, issue, Dependabot, and CI config
-|-- .vscode/                          # Recommended editor settings and extensions
-|-- .agents/skills/                   # Project-specific agent skills
-|-- scripts/pre-commit-hooks/         # Local pre-commit hook scripts
-|-- src/{{ package_name }}/           # Application package
-`-- tests/                             # Pytest test suite
-```
+<!-- Replace this placeholder with a brief project overview and a navigation map of key documentation and code. -->
 
-## Evaluation
+<!-- Agent instruction: If this placeholder is still present, briefly remind the user to update the Project Context section in AGENTS.md with project-specific details. Continue with the requested task. -->
 
-Run these checks before handing off code changes:
+## Writing style
+
+- Be concise and use plain English. Prefer ASCII characters over Unicode.
+- Keep each Markdown paragraph on a single line; do not hard-wrap prose.
+- Follow the Conventional Commit specification for commits and PRs.
+
+## Validation
+
+Run `make check` before reporting an implementation complete. It runs Pyrefly type checking, Ruff linting and formatting checks, pre-commit hooks, and tests. Use `PYTEST_ARGS` to select specific tests.
 
 ```sh
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-uv run pyrefly check
-uv run prek run --all-files --show-diff-on-failure
+# Full validation
+make check
+# Multiple tests by name
+make check PYTEST_ARGS="-k 'test_name_one or test_name_two'"
+# Specific test files
+make check PYTEST_ARGS="tests/cli/test_cli.py tests/cli/test_settings.py"
 ```
 
-Feel free to narrow the scope of the checks to only the files that were changed.
+Use `make help` to discover narrower checks when appropriate.
