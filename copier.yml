@@ -11,6 +11,8 @@ _message_after_copy: |
     git add .
     make check
 
+  Run `make bootstrap` only once. Use `make setup` for subsequent clones.
+
   After that:
     - Remove the `make bootstrap` target from the Makefile and the `scripts/bootstrap.sh` script.
     - Modify AGENTS.md to reflect your project and requirements.

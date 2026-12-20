@@ -1,44 +1,69 @@
 .PHONY: \
 	help \
 	bootstrap \
+	setup \
 	tests \
+	test-all \
 	integration-tests \
 	expensive-tests \
 	lint \
+	fix \
 	format-check \
 	typecheck \
 	pre-commit \
+	build \
+	clean \
+	audit \
 	update-deps \
 	apm-update-sync \
 	apm-check \
 	check
 
 help: ## Show available targets
-	@awk 'BEGIN {FS = ":.*##"; printf "Usage:\n  make <target>\n\nTargets:\n"} /^[a-zA-Z0-9_-]+:.*##/ {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*##"; printf "Usage:\n  make <target>\n\nTargets:\n"} /^[a-zA-Z0-9_-]+:.*##/ {printf "  %-18s%s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-bootstrap: ## Set up the project for local development
+bootstrap: ## Initialize a newly generated project once
 	sh scripts/bootstrap.sh
 
-tests: ## Run all tests
+setup: ## Install locked dependencies and Git hooks in an existing clone
+	uv sync --locked
+	uv run --no-sync prek install --install-hooks
+
+test-fast: ## Run tests excluding integration and expensive tests
 	uv run pytest $(PYTEST_ARGS)
 
-integration-tests: ## Run integration checks
+test-all: ## Run all tests including integration and expensive tests
+	uv run pytest -m "" $(PYTEST_ARGS)
+
+test-integration: ## Run integration tests
 	uv run pytest -m integration $(PYTEST_ARGS)
 
-expensive-tests: ## Run expensive checks
+test-expensive: ## Run expensive tests
 	uv run pytest -m expensive $(PYTEST_ARGS)
 
-lint: ## Run Ruff linting
+lint: ## Run Ruff linting and formatting checks
 	uv run ruff check .
-
-format-check: ## Check code formatting
 	uv run ruff format --check .
+
+fix: ## Apply Ruff fixes and format code
+	uv run ruff check --fix .
+	uv run ruff format .
 
 typecheck: ## Run type checking
 	uv run pyrefly check
 
-pre-commit: ## Run all pre-commit hooks
+hooks: ## Run all pre-commit hooks
 	uv run prek run --all-files --show-diff-on-failure
+
+build: ## Build the source distribution and wheel in dist/
+	uv build
+
+clean: ## Remove build outputs, coverage reports and local caches
+	rm -rf build dist htmlcov .coverage .coverage.* .pytest_cache .ruff_cache
+	find src tests $(wildcard scripts) -type d \( -name __pycache__ -o -name '*.egg-info' \) -prune -exec rm -rf {} +
+
+audit: ## Check locked dependencies for known vulnerabilities
+	uv audit --locked
 
 update-deps: ## Upgrade dependencies and hook revisions
 	uv sync --upgrade
@@ -51,12 +76,12 @@ update-deps: ## Upgrade dependencies and hook revisions
 	    --exclude-tag "*.*.*b*" \
 	    --exclude-tag "*.*.*rc*"
 
-apm-update-sync: ## Update lock and synchronize repo-local agent assets
+apm-update: ## Update lock and synchronize repo-local agent assets
 	uv run apm update
 	uv run apm install --target {{ harness }}
 
-apm-check: ## Validate package versions and committed artifacts
+apm-audit: ## Validate package versions and committed artifacts
 	uv run apm audit --ci
 
 check: ## Run local validation checks
-	$(MAKE) pre-commit lint format-check typecheck tests
+	$(MAKE) hooks test-fast
