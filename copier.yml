@@ -58,11 +58,6 @@ python_version:
     Python version cannot be empty.
     {% endif %}
 
-copyright_year:
-  type: int
-  help: Copyright year used in the generated license.
-  default: 2027
-
 harness:
   type: str
   help: Harness environment.
