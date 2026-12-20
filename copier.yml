@@ -1,14 +1,21 @@
 _min_copier_version: "9.15"
 _templates_suffix: .jinja
-_subdirectory: "{{ scaffold_type }}"
+_subdirectory: "python-template"
 
-scaffold_type:
-  type: str
-  help: Template variant to use.
-  when: false
-  choices:
-    - python-project-template
-  default: "python-project-template"
+_message_after_copy: |
+  Project {{ project_name }} generated successfully!
+
+  Next steps, run:
+    cd "{{ _copier_conf.dst_path }}"
+    make bootstrap
+    git add .
+    make check
+
+  Run `make bootstrap` only once. Use `make setup` for subsequent clones.
+
+  After that:
+    - Remove the `make bootstrap` target from the Makefile and the `scripts/bootstrap.sh` script.
+    - Modify AGENTS.md to reflect your project and requirements.
 
 project_name:
   type: str
@@ -16,61 +23,55 @@ project_name:
   validator: >-
     {% if not (project_name | trim) %}
     Project name cannot be empty.
-    {% elif project_name | regex_search('[0-9]') %}
-    Project name cannot contain numbers.
+    {% elif project_name != (project_name | trim)
+        or not (project_name | regex_search('^[a-z]+(?:[-_][a-z]+)*$')) %}
+    Project name must contain lowercase letters, optionally separated by single hyphens or underscores. Numbers are not supported.
     {% endif %}
 
 package_name:
   type: str
-  help: Importable package name.
   when: false
   default: "{{ project_name|replace('-', '_') }}"
-
-project_description:
-  type: str
-  help: Short project description.
 
 author_name:
   type: str
   help: Author name.
-  default: "cdglissov"
   validator: >-
     {% if not (author_name | trim) %}
     Author name cannot be empty.
     {% endif %}
 
+author_email:
+  type: str
+  help: Author email for package metadata (optional).
+  default: ""
+  validator: >-
+    {% if author_email and not (author_email | regex_search('^[^@\\s]+@[^@\\s]+$')) %}
+    Enter an email address or leave it blank.
+    {% endif %}
+
 python_version:
   type: str
   help: Minimum Python version.
-  choices: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-  default: "3.12"
-  when: "{{ scaffold_type == 'python-project-template' }}"
+  choices: ["3.12", "3.13", "3.14"]
+  default: "3.13"
   validator: >-
     {% if not (python_version | trim) %}
     Python version cannot be empty.
-    {% endif %}
-
-copyright_year:
-  type: int
-  help: Copyright year used in the generated license.
-  default: 2026
-
-host_os:
-  type: str
-  help: Operating system name.
-  default: "linux/wsl"
-  choices: ["linux/wsl", "windows"]
-  validator: >-
-    {% if not (host_os | trim) %}
-    OS name cannot be empty.
     {% endif %}
 
 harness:
   type: str
   help: Harness environment.
   default: "codex"
-  choices: ["codex", "copilot", "claude"]
-  validator: >-
-    {% if not (harness | trim) %}
-    Harness cannot be empty.
-    {% endif %}
+  choices:
+    [
+      "codex",
+      "copilot",
+      "claude",
+      "pi",
+      "opencode",
+      "gemini",
+      "antigravity",
+      "hermes",
+    ]

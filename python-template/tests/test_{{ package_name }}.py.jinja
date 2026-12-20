@@ -1,0 +1,34 @@
+{% if python_version != "3.14" -%}
+from __future__ import annotations
+
+{% endif -%}
+from importlib.metadata import distribution
+
+import pytest
+
+from {{ package_name }} import main
+
+
+def test_main(capsys: pytest.CaptureFixture[str]) -> None:
+    """Test the command-line entry point."""
+    main()
+
+    captured = capsys.readouterr()
+
+    assert captured.out == "{{ project_name }}\n"
+
+
+@pytest.mark.integration
+def test_installed_entry_point() -> None:
+    """Check that the installed command points to main."""
+    scripts = distribution("{{ project_name }}").entry_points.select(group="console_scripts")
+    assert scripts["{{ project_name }}"].load() is main
+
+
+@pytest.mark.expensive
+def test_repeated_calls(capsys: pytest.CaptureFixture[str]) -> None:
+    """Check that repeated calls produce consistent output."""
+    for _ in range(10):
+        main()
+
+    assert capsys.readouterr().out == "{{ project_name }}\n" * 10

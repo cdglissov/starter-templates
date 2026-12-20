@@ -1,5 +1,8 @@
 {
     "editor.formatOnSave": true,
+    "python.pyrefly.configPath": "${workspaceFolder}/pyproject.toml",
+    "python.pyrefly.disableTypeErrors": false,
+    "python.pyrefly.disableLanguageServices": false,
     "[json]": {
         "editor.defaultFormatter": "vscode.json-language-features",
     },

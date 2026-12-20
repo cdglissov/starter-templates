@@ -1,0 +1,12 @@
+name: starter-templates
+version: 1.0.0
+description: APM project for starter-templates
+author: cdglissov
+
+targets:
+  - codex
+dependencies:
+  apm: []
+  mcp: []
+includes: auto
+scripts: {}

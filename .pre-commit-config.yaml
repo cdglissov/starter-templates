@@ -6,6 +6,7 @@ repos:
     rev: v5.0.0
     hooks:
       - id: check-added-large-files
+        exclude: ^uv[.]lock$
         args:
           - --maxkb=400
       - id: check-merge-conflict

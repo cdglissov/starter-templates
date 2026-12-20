@@ -1,0 +1,45 @@
+---
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-template:
+    name: Generated project (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v9.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Generate project
+        run: |
+          uvx copier copy --vcs-ref=HEAD --defaults \
+            --data author_name="CI Runner" \
+            --data python_version="${{ matrix.python-version }}" \
+            . "$RUNNER_TEMP/test-project"
+
+      - name: Validate generated project
+        working-directory: ${{ runner.temp }}/test-project
+        run: |
+          make bootstrap
+          git add .
+          make check

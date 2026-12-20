@@ -1,0 +1,93 @@
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = "Welcome to {{ project_name }}!"
+readme = "README.md"
+authors = [
+    { name = {{ author_name | to_json(ensure_ascii=false) }}{% if author_email %}, email = {{ author_email | to_json(ensure_ascii=false) }}{% endif %} },
+]
+requires-python = ">={{ python_version }}"
+dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.scripts]
+{{ project_name }} = "{{ package_name }}:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = []
+
+[tool.pyrefly]
+project-includes = ["src", "tests", "scripts", ".github/scripts"]
+python-version = "{{ python_version }}"
+python-interpreter-path = ".venv/bin/python"
+
+[tool.pytest.ini_options]
+addopts = [
+    "-q",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-m",
+    "not integration and not expensive"
+]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: used for integration tests",
+    "expensive: used for slow or expensive tests",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["{{ package_name }}"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "ALL"
+]
+ignore = [
+    "COM812",  # trailing comma conflict
+    "TC006",   # quote cast value
+    "D100",    # document public module
+    "D104",    # Missing docstring in public package
+    "D107",    # document public init
+    "D203",    # blank line before class docstring
+    "D213",    # Multiline docstring summary starts on the second line
+    "FIX002",  # fix todos
+    "TRY003",  # Long exception messages outside exception classes
+    "TD002",   # missing author in TODO
+    "TD003",   # missing-todo-link
+    "T20",     # pprint and print statement found
+    "S603",    # Subprocess calls without a shell
+    "D400",    # Missing punctuation in docstring
+    "D413",    # Blank line after end in docstring
+    "D415",    # Punctuation in docstring
+    "CPY001",  # Copyright notice in header
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*.py" = [
+    "S101",     # asserts allowed in tests...
+    "ARG",      # unused function args -> fixtures nevertheless are functionally relevant
+    "FBT",      # don't care about booleans as positional arguments in tests, e.g. via @pytest.mark.parametrize()
+    "PLR2004",  # magic value used in comparison
+    "S311",     # standard pseudo-random generators are not suitable for cryptographic purposes
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

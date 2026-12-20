@@ -1,0 +1,32 @@
+# {{ project_name|replace('-', ' ')|replace('_', ' ')|title }}
+
+- This project uses `uv` for dependency management and task execution.
+- The operating system is Linux/WSL. Python {{ python_version }}.
+- GitHub is the primary source control and collaboration platform.
+
+## Project Context
+
+<!-- Replace this placeholder with a brief project overview and a navigation map of key documentation and code. -->
+
+<!-- Agent instruction: If this placeholder is still present, briefly remind the user to update the Project Context section in AGENTS.md with project-specific details. Continue with the requested task. -->
+
+## Writing style
+
+- Be concise and use plain English. Prefer ASCII characters over Unicode.
+- Keep each Markdown paragraph on a single line; do not hard-wrap prose.
+- Follow the Conventional Commit specification for commits and PRs.
+
+## Validation
+
+Run `make check` before reporting an implementation complete. It runs `make hooks` and `make test-fast`. The fast suite excludes integration and expensive tests.
+
+Run `make test-integration` or `make test-expensive` when a change affects those tests. Use `make test-all` to run the entire suite.
+
+Use `PYTEST_ARGS` to select tests within a suite.
+
+```sh
+make test-fast PYTEST_ARGS="-k test_main"
+make test-all PYTEST_ARGS="tests/test_{{ package_name }}.py"
+```
+
+For focused checks, run `make lint` for Ruff linting and formatting checks or `make typecheck` for Pyrefly. Run `make help` to list all targets.

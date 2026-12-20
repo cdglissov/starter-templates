@@ -1,0 +1,89 @@
+.PHONY: \
+	help \
+	bootstrap \
+	setup \
+	test-fast \
+	test-all \
+	test-integration \
+	test-expensive \
+	lint \
+	fix \
+	typecheck \
+	hooks \
+	build \
+	clean \
+	audit \
+	update-deps \
+	apm-update \
+	apm-audit \
+	check
+
+help: ## Show available targets
+	@awk 'BEGIN {FS = ":.*##"; printf "Usage:\n  make <target>\n\nTargets:\n"} /^[a-zA-Z0-9_-]+:.*##/ {printf "  %-18s%s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+bootstrap: ## Initialize a newly generated project once
+	sh scripts/bootstrap.sh
+
+setup: ## Install locked dependencies and Git hooks in an existing clone
+	uv sync --locked
+	uv run --no-sync prek install --install-hooks
+
+test-fast: ## Run tests excluding integration and expensive tests
+	uv run pytest $(PYTEST_ARGS)
+
+test-all: ## Run all tests including integration and expensive tests
+	uv run pytest -m "" $(PYTEST_ARGS)
+
+test-integration: ## Run integration tests
+	uv run pytest -m integration $(PYTEST_ARGS)
+
+test-expensive: ## Run expensive tests
+	uv run pytest -m expensive $(PYTEST_ARGS)
+
+test-cov: ## Run fast tests with coverage
+	uv run pytest --cov --cov-report=term-missing $(PYTEST_ARGS)
+
+lint: ## Run Ruff linting and formatting checks
+	uv run ruff check .
+	uv run ruff format --check .
+
+fix: ## Apply Ruff fixes and format code
+	uv run ruff check --fix .
+	uv run ruff format .
+
+typecheck: ## Run type checking
+	uv run pyrefly check
+
+hooks: ## Run all pre-commit hooks
+	uv run prek run --all-files --show-diff-on-failure
+
+build: ## Build the source distribution and wheel in dist/
+	uv build
+
+clean: ## Remove build outputs, coverage reports and local caches
+	rm -rf build dist htmlcov .coverage .coverage.* .pytest_cache .ruff_cache
+	find src tests $(wildcard scripts) -type d \( -name __pycache__ -o -name '*.egg-info' \) -prune -exec rm -rf {} +
+
+audit: ## Check locked dependencies for known vulnerabilities
+	uv audit --locked
+
+update-deps: ## Upgrade dependencies and hook revisions
+	uv sync --upgrade
+	uv run prek autoupdate \
+	    --include-tag "*.*.*" \
+	    --include-tag "*.*" \
+	    --exclude-tag "*.*.*-*" \
+	    --exclude-tag "*.*.*.dev*" \
+	    --exclude-tag "*.*.*a*" \
+	    --exclude-tag "*.*.*b*" \
+	    --exclude-tag "*.*.*rc*"
+
+apm-update: ## Update lock and synchronize repo-local agent assets
+	uv run apm update
+	uv run apm install --target {{ harness }}
+
+apm-audit: ## Validate package versions and committed artifacts
+	uv run apm audit --ci
+
+check: ## Run local validation checks
+	$(MAKE) hooks test-fast
