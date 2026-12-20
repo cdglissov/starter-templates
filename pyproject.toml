@@ -6,6 +6,8 @@ readme = "README.md"
 authors = [{ name = "cdglissov" }]
 requires-python = ">=3.13"
 dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14"]
@@ -24,18 +26,20 @@ dev = [
     "apm-cli>=1.0.0",
 ]
 
-[tool.uv]
-default-groups = "all"
-
 [tool.pyrefly]
 project-includes = ["src", "tests", "scripts", ".github/scripts"]
-search-path = ["src"]
 python-version = "3.13"
 python-interpreter-path = ".venv/bin/python"
-disable-project-excludes-heuristics = true
 
 [tool.pytest.ini_options]
-addopts = ["-q", "--strict-markers", "-m", "not integration and not expensive"]
+addopts = [
+    "-q",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-m",
+    "not integration and not expensive",
+]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
 markers = [
@@ -65,7 +69,6 @@ ignore = [
     "D107",   # document public init
     "D203",   # blank line before class docstring
     "D213",   # multi-line summary before class
-    "ERA",    # eradicate todos
     "FIX002", # fix todos
     "TRY003", # raise vanilla args
     "TD002",  # missing author in TODO
@@ -78,7 +81,6 @@ ignore = [
     "D415",   # Punctuation in docstring
     "CPY001", # Copyright notice in header
 ]
-unfixable = []
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/*.py" = [
@@ -91,6 +93,3 @@ unfixable = []
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
-
-[tool.ruff.lint.pycodestyle]
-max-line-length = 100

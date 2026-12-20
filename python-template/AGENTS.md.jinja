@@ -18,15 +18,15 @@
 
 ## Validation
 
-Run `make check` before reporting an implementation complete. It runs Pyrefly type checking, Ruff linting and formatting checks, pre-commit hooks, and tests. Use `PYTEST_ARGS` to select specific tests.
+Run `make check` before reporting an implementation complete. It runs `make hooks` and `make test-fast`. The fast suite excludes integration and expensive tests.
+
+Run `make test-integration` or `make test-expensive` when a change affects those tests. Use `make test-all` to run the entire suite.
+
+Use `PYTEST_ARGS` to select tests within a suite.
 
 ```sh
-# Full validation
-make check
-# Multiple tests by name
-make check PYTEST_ARGS="-k 'test_name_one or test_name_two'"
-# Specific test files
-make check PYTEST_ARGS="tests/cli/test_cli.py tests/cli/test_settings.py"
+make test-fast PYTEST_ARGS="-k test_main"
+make test-all PYTEST_ARGS="tests/test_{{ package_name }}.py"
 ```
 
-Use `make help` to discover narrower checks when appropriate.
+For focused checks, run `make lint` for Ruff linting and formatting checks or `make typecheck` for Pyrefly. Run `make help` to list all targets.

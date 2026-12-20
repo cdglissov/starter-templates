@@ -54,4 +54,4 @@ jobs:
       - name: Run tests
         run: |
           uv sync --locked
-          uv run --no-sync pytest
+          uv run --no-sync pytest --cov --cov-report=term-missing

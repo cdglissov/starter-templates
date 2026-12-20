@@ -40,6 +40,9 @@ test-integration: ## Run integration tests
 test-expensive: ## Run expensive tests
 	uv run pytest -m expensive $(PYTEST_ARGS)
 
+test-cov: ## Run fast tests with coverage
+	uv run pytest --cov --cov-report=term-missing $(PYTEST_ARGS)
+
 lint: ## Run Ruff linting and formatting checks
 	uv run ruff check .
 	uv run ruff format --check .

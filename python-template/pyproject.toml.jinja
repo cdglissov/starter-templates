@@ -1,12 +1,15 @@
 [project]
 name = "{{ project_name }}"
 version = "0.1.0"
+description = "Welcome to {{ project_name }}!"
 readme = "README.md"
 authors = [
     { name = {{ author_name | to_json(ensure_ascii=false) }}{% if author_email %}, email = {{ author_email | to_json(ensure_ascii=false) }}{% endif %} },
 ]
 requires-python = ">={{ python_version }}"
 dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
 
 [project.scripts]
 {{ project_name }} = "{{ package_name }}:main"
@@ -18,12 +21,8 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = []
 
-[tool.uv]
-default-groups = "all"
-
 [tool.pyrefly]
 project-includes = ["src", "tests", "scripts", ".github/scripts"]
-search-path = ["src", "tests"]
 python-version = "{{ python_version }}"
 python-interpreter-path = ".venv/bin/python"
 
@@ -31,10 +30,10 @@ python-interpreter-path = ".venv/bin/python"
 addopts = [
     "-q",
     "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
     "-m",
-    "not integration and not expensive",
-    "--cov={{ package_name }}",
-    "--cov-report=term-missing",
+    "not integration and not expensive"
 ]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
@@ -50,10 +49,12 @@ source = ["{{ package_name }}"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+]
 
 [tool.ruff]
 line-length = 100
-target-version = "py{{ python_version|replace('.', '') }}"
 
 [tool.ruff.lint]
 select = [
@@ -66,21 +67,18 @@ ignore = [
     "D104",    # Missing docstring in public package
     "D107",    # document public init
     "D203",    # blank line before class docstring
-    "D213",    # multi-line summary before class
-    "ERA",     # eradicate todos
+    "D213",    # Multiline docstring summary starts on the second line
     "FIX002",  # fix todos
-    "TRY003",  # raise vanilla args
+    "TRY003",  # Long exception messages outside exception classes
     "TD002",   # missing author in TODO
     "TD003",   # missing-todo-link
     "T20",     # pprint and print statement found
-    "S603",    # Allow subprocesses from untrusted
-    "S607",    # Allow yaml load from untrusted
+    "S603",    # Subprocess calls without a shell
     "D400",    # Missing punctuation in docstring
     "D413",    # Blank line after end in docstring
     "D415",    # Punctuation in docstring
     "CPY001",  # Copyright notice in header
 ]
-unfixable = []
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/*.py" = [
@@ -93,6 +91,3 @@ unfixable = []
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
-
-[tool.ruff.lint.pycodestyle]
-max-line-length = 100
