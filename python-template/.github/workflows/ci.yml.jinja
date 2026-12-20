@@ -17,7 +17,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@v9.0.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "{{ python_version }}"
           enable-cache: true
@@ -43,7 +43,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@v9.0.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "${{ '{{' }} matrix.python-version {{ '}}' }}"
           enable-cache: true
@@ -51,7 +51,17 @@ jobs:
             pyproject.toml
             uv.lock
 
-      - name: Run tests
-        run: |
-          uv sync --locked
-          uv run --no-sync pytest --cov --cov-report=term-missing
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run fast tests
+        run: uv run --no-sync pytest --cov --cov-report=
+
+      - name: Run integration tests
+        run: uv run --no-sync pytest -m "integration and not expensive" --cov --cov-append --cov-report=
+
+      - name: Run expensive tests
+        run: uv run --no-sync pytest -m expensive --cov --cov-append --cov-report=
+
+      - name: Report coverage
+        run: uv run --no-sync coverage report

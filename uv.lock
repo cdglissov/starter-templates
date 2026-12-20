@@ -2373,7 +2373,6 @@ wheels = [
 name = "repokit"
 version = "0.1.0"
 source = { editable = "." }
-default-groups = "all"
 
 [package.dev-dependencies]
 dev = [
